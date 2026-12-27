@@ -1,0 +1,11 @@
+📁 apallages
+ ├── 📁 data
+ ├── package.json
+ ├── server.js
+ ├── index.html
+ ├── app.js
+ ├── manifest.json
+ ├── sw.js
+ ├── icon.svg
+ ├── .gitignore
+ └── render.yaml

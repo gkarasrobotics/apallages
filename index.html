@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+    <meta name="theme-color" content="#667eea">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Απαλλαγές">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon.svg">
+    <title>Σύστημα Διαχείρισης Απαλλαγών & Αδειών</title>
+    <style>
+        :root {
+            --purple:#667eea; --purple-dark:#764ba2;
+            --red:#e74c3c; --red-dark:#c0392b;
+            --yellow:#f39c12; --yellow-dark:#e67e22;
+            --green:#27ae60; --green-dark:#229954;
+            --blue:#3498db; --blue-dark:#2980b9;
+            --orange:#e67e22; --orange-dark:#d35400;
+            --gray:#6c757d; --light:#f8f9fa; --border:#e9ecef;
+            --radius:12px; --shadow:0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg:0 15px 50px rgba(0,0,0,0.18);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+        html,body{height:100%;}
+        body{
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#e74c3c 100%);
+            background-attachment:fixed; min-height:100vh; padding:20px; color:#333;
+            -webkit-font-smoothing:antialiased;
+        }
+        .container{max-width:1200px;margin:0 auto;background:white;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;}
+        .header{background:linear-gradient(135deg,#667eea 0%,#764ba2 60%,#e74c3c 100%);color:white;padding:26px;text-align:center;position:relative;overflow:hidden;}
+        .header::before{content:'';position:absolute;top:-50%;right:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 60%);pointer-events:none;}
+        .header h1{font-size:22px;margin-bottom:10px;position:relative;}
+        .user-info{background:rgba(255,255,255,0.22);padding:8px 16px;border-radius:30px;display:inline-block;margin-top:8px;position:relative;backdrop-filter:blur(4px);font-size:14px;}
+        .header-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+        .login-form{max-width:420px;margin:40px auto;padding:32px 26px;background:white;border-radius:var(--radius);box-shadow:var(--shadow-lg);}
+        .login-form h2{text-align:center;color:var(--purple);margin-bottom:22px;font-size:21px;}
+        .form-group{margin-bottom:14px;}
+        .form-group label{display:block;margin-bottom:6px;color:#444;font-weight:600;font-size:13px;}
+        .form-group input,.form-group select,.form-group textarea{
+            width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:8px;
+            font-size:16px;transition:all 0.2s;background:#fbfbfd;color:#222;
+            -webkit-appearance:none;appearance:none;
+        }
+        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+            outline:none;border-color:var(--purple);background:white;box-shadow:0 0 0 3px rgba(102,126,234,0.15);
+        }
+        .form-group select{
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat:no-repeat;background-position:right 14px center;background-size:11px;padding-right:36px;
+        }
+        .btn{
+            background:var(--purple);color:white;border:none;padding:13px 22px;border-radius:8px;
+            cursor:pointer;font-size:15px;font-weight:600;transition:all 0.2s;margin:4px;
+            box-shadow:0 2px 8px rgba(102,126,234,0.25);min-height:46px;touch-action:manipulation;
+        }
+        .btn:hover{background:var(--purple-dark);transform:translateY(-1px);}
+        .btn:active{transform:translateY(0);}
+        .btn-danger{background:var(--red);box-shadow:0 2px 8px rgba(231,76,60,0.25);}
+        .btn-danger:hover{background:var(--red-dark);}
+        .btn-success{background:var(--green);box-shadow:0 2px 8px rgba(39,174,96,0.25);}
+        .btn-success:hover{background:var(--green-dark);}
+        .btn-warning{background:var(--yellow);box-shadow:0 2px 8px rgba(243,156,18,0.25);}
+        .btn-warning:hover{background:var(--yellow-dark);}
+        .btn-info{background:var(--blue);box-shadow:0 2px 8px rgba(52,152,219,0.25);}
+        .btn-info:hover{background:var(--blue-dark);}
+        .btn-orange{background:var(--orange);box-shadow:0 2px 8px rgba(230,126,34,0.25);}
+        .btn-orange:hover{background:var(--orange-dark);}
+        .btn-sm{padding:7px 12px;font-size:12px;min-height:34px;}
+        .tabs{display:flex;background:var(--light);border-bottom:1px solid var(--border);padding:0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+        .tabs::-webkit-scrollbar{display:none;}
+        .tab-btn{
+            flex:1 0 auto;min-width:120px;padding:14px 16px;background:none;border:none;cursor:pointer;
+            font-size:14px;font-weight:600;color:var(--gray);transition:all 0.2s;
+            border-bottom:3px solid transparent;border-radius:8px 8px 0 0;white-space:nowrap;
+        }
+        .tab-btn:hover{color:var(--purple);background:rgba(102,126,234,0.06);}
+        .tab-btn.active{color:var(--purple);border-bottom-color:var(--purple);background:white;}
+        .tab-content{display:none;padding:24px;}
+        .tab-content.active{display:block;animation:fadeIn 0.3s ease;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+        .stat-card{background:linear-gradient(135deg,var(--purple) 0%,var(--purple-dark) 100%);color:white;padding:20px 16px;border-radius:var(--radius);text-align:center;box-shadow:var(--shadow);transition:transform 0.2s;position:relative;overflow:hidden;}
+        .stat-card::after{content:'';position:absolute;top:-40%;right:-40%;width:180%;height:180%;background:radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 55%);pointer-events:none;}
+        .stat-card:hover{transform:translateY(-3px);}
+        .stat-card h3{font-size:11px;opacity:0.95;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;position:relative;}
+        .stat-card .number{font-size:32px;font-weight:800;position:relative;line-height:1.1;}
+        .stat-card small{display:block;margin-top:6px;font-size:11px;opacity:0.9;position:relative;}
+        table{width:100%;border-collapse:collapse;margin-top:18px;background:white;box-shadow:var(--shadow);border-radius:var(--radius);overflow:hidden;}
+        th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:14px;}
+        th{background:linear-gradient(135deg,#f8f9fa 0%,#eef1f5 100%);font-weight:700;color:#495057;font-size:11px;text-transform:uppercase;letter-spacing:0.4px;}
+        tr{transition:background 0.2s;}
+        tr:hover{background:#f8f9ff;}
+        tbody tr:last-child td{border-bottom:none;}
+        .form-section{background:var(--light);padding:20px;border-radius:var(--radius);margin-bottom:20px;border-left:4px solid var(--purple);box-shadow:var(--shadow);}
+        .form-section h3{color:#343a40;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--purple);font-size:16px;}
+        .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+        .hidden{display:none !important;}
+        .alert{padding:12px 15px;border-radius:8px;margin-bottom:14px;font-size:14px;}
+        .alert-warning{background:#fff3cd;color:#856404;border-left:4px solid var(--yellow);}
+        .current-leave{background:#fff3cd;color:#856404;padding:12px 15px;border-radius:8px;margin-top:10px;border-left:4px solid var(--yellow);font-size:14px;}
+        .print-section{background:#eef2ff;padding:14px;border-radius:10px;margin-bottom:18px;border-left:4px solid var(--blue);}
+        .print-section h4{color:#343a40;margin-bottom:10px;font-size:14px;}
+        .admin-user-box{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:var(--shadow);}
+        .admin-user-box h4{color:var(--purple);margin-bottom:10px;}
+        .admin-user-box .sub{color:#666;font-size:13px;margin-bottom:12px;line-height:1.6;}
+        .manage-list{background:white;border:1px solid var(--border);border-radius:8px;margin-bottom:14px;overflow:hidden;}
+        .manage-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px;gap:10px;}
+        .manage-item:last-child{border-bottom:none;}
+        .manage-item:hover{background:#f8f9ff;}
+        .modal{
+            position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);
+            display:flex;align-items:center;justify-content:center;z-index:1000;
+            backdrop-filter:blur(3px);padding:16px;padding-bottom:calc(16px + var(--safe-bottom));
+        }
+        .modal-content{background:white;padding:24px;border-radius:var(--radius);max-width:420px;width:100%;box-shadow:var(--shadow-lg);animation:popIn 0.25s ease;max-height:90vh;overflow-y:auto;}
+        @keyframes popIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+        .modal-content h3{color:var(--purple);margin-bottom:14px;font-size:17px;}
+        .modal-content p{color:#666;font-size:13px;margin-bottom:12px;}
+        .badge-pending{display:inline-block;background:var(--yellow);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+        .badge-prev{display:inline-block;background:var(--orange);color:white;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;margin-left:6px;}
+        .pin-box{background:#f3f4f6;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:14px;font-weight:700;color:#111;letter-spacing:1px;}
+        .pin-hidden{color:#999;letter-spacing:3px;}
+        .install-btn{
+            background:rgba(255,255,255,0.25);border:1.5px solid rgba(255,255,255,0.5);
+            color:white;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;
+            display:none;align-items:center;gap:6px;
+        }
+        .install-btn:hover{background:rgba(255,255,255,0.35);}
+        @media (max-width: 768px) {
+            body { padding: 0; background-attachment: scroll; }
+            .container { border-radius: 0; min-height: 100vh; }
+            .header { padding: 18px 14px; }
+            .header h1 { font-size: 17px; }
+            .user-info { font-size: 12px; padding: 6px 12px; }
+            .login-form { margin: 20px 12px; padding: 24px 20px; }
+            .tab-content { padding: 16px; }
+            .tabs { padding: 0 4px; }
+            .tab-btn { font-size: 13px; padding: 12px 12px; min-width: 100px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-card { padding: 14px 10px; }
+            .stat-card .number { font-size: 24px; }
+            .stat-card h3 { font-size: 10px; }
+            .row { grid-template-columns: 1fr; }
+            .form-section { padding: 14px; }
+            .form-section h3 { font-size: 15px; }
+            .btn { padding: 12px 18px; font-size: 14px; }
+            .btn-sm { padding: 6px 10px; font-size: 11px; }
+            .print-section { padding: 12px; }
+            .print-section .btn { width: 100%; margin: 4px 0; }
+            table.responsive, table.responsive thead, table.responsive tbody,
+            table.responsive tr, table.responsive td { display: block; width: 100%; }
+            table.responsive thead { display: none; }
+            table.responsive tr {
+                margin-bottom: 12px; border: 1px solid var(--border);
+                border-radius: 10px; padding: 12px; background: white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            }
+            table.responsive td {
+                padding: 6px 0; border: none; display: flex;
+                justify-content: space-between; align-items: center; gap: 10px;
+                font-size: 13px; text-align: right;
+            }
+            table.responsive td::before {
+                content: attr(data-label); font-weight: 700; color: var(--purple);
+                font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px;
+                flex-shrink: 0; text-align: left;
+            }
+            table.responsive td:last-child {
+                justify-content: flex-end; padding-top: 10px;
+                border-top: 1px dashed var(--border); margin-top: 6px;
+            }
+            table.responsive td:last-child::before { display: none; }
+            table.responsive td[data-label=""]::before { display: none; }
+        }
+        @media (max-width: 400px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 15px; }
+        }
+        @media print {
+            body{background:white;padding:0;}
+            .no-print{display:none !important;}
+            .container{box-shadow:none;border-radius:0;}
+            .header{background:#f8f9fa !important;color:black !important;-webkit-print-color-adjust:exact;}
+        }
+    </style>
+</head>
+<body>
+<div id="loginScreen" class="login-form">
+    <h2>🔐 Είσοδος Συστήματος</h2>
+    <div class="form-group">
+        <label>Επιλογή Χρήστη:</label>
+        <select id="loginUserSelect"></select>
+    </div>
+    <div class="form-group">
+        <label>Κωδικός Πρόσβασης:</label>
+        <input type="password" id="passwordInput" placeholder="Εισάγετε κωδικό" autocomplete="current-password">
+    </div>
+    <button class="btn" style="width:100%;" onclick="login()">Είσοδος</button>
+    <button class="btn btn-info" style="width:100%;margin-top:10px;" onclick="showRegister()">➕ Εγγραφή Νέου Χρήστη</button>
+</div>
+<div id="registerScreen" class="login-form hidden">
+    <h2>📝 Εγγραφή Νέου Χρήστη</h2>
+    <div class="form-group"><label>Ονοματεπώνυμο:</label><input type="text" id="regName" placeholder="π.χ. Γεωργίου Νίκος"></div>
+    <div class="form-group"><label>Βαθμός:</label><input type="text" id="regRank" placeholder="π.χ. Ανθυποσμηναγός"></div>
+    <div class="form-group"><label>Κωδικός (τον δημιουργείτε εσείς):</label><input type="password" id="regPass" placeholder="Ελάχιστο 4 χαρακτήρες"></div>
+    <div class="form-group"><label>Επιβεβαίωση Κωδικού:</label><input type="password" id="regPassConfirm" placeholder="Ξαναγράψτε τον κωδικό"></div>
+    <button class="btn btn-success" style="width:100%;" onclick="registerUser()">Εγγραφή</button>
+    <button class="btn btn-warning" style="width:100%;margin-top:10px;" onclick="showLogin()">← Επιστροφή</button>
+</div>
+<div id="mainApp" class="container hidden">
+    <div class="header no-print">
+        <h1>📋 Σύστημα Διαχείρισης Απαλλαγών & Αδειών</h1>
+        <div class="user-info">
+            <strong id="displayUser"></strong> | <span id="displayRank"></span>
+        </div>
+        <div class="header-actions">
+            <button class="install-btn" id="installBtn" onclick="installPWA()">📲 Εγκατάσταση App</button>
+            <button class="btn btn-danger btn-sm" onclick="logout()">Αποσύνδεση</button>
+        </div>
+    </div>
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="showTab('apallages', this)">📋 Απαλλαγές</button>
+        <button class="tab-btn" onclick="showTab('adeies', this)">🏖️ Άδειες</button>
+        <button class="tab-btn" id="adminTab" onclick="showTab('admin', this)" style="display:none;">⚙️ Διαχείριση</button>
+    </div>
+    <div id="apallages" class="tab-content active">
+        <div class="stats-grid no-print">
+            <div class="stat-card"><h3>Συνολικές</h3><div class="number" id="totalApallages">0</div></div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#3498db 0%,#2980b9 100%);"><h3>Τρέχων Μήνας</h3><div class="number" id="monthApallages">0</div></div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#27ae60 0%,#229954 100%);"><h3>Τρέχον Έτος</h3><div class="number" id="yearApallages">0</div></div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#f39c12 0%,#e67e22 100%);"><h3>Εκκρεμείς</h3><div class="number" id="pendingApallages">0</div></div>
+        </div>
+        <div id="apallagesRemainingMsg"></div>
+        <div class="print-section no-print">
+            <h4>📤 Εξαγωγή & Εκτύπωση</h4>
+            <button class="btn btn-info" onclick="exportToExcel('apallages')">📊 Excel</button>
+            <button class="btn btn-warning" onclick="exportToWord('apallages')">📝 Word</button>
+            <button class="btn btn-success" onclick="window.print()">🖨️ Εκτύπωση</button>
+        </div>
+        <div class="form-section no-print">
+            <h3>Καταχώρηση Νέας Απαλλαγής</h3>
+            <div class="row">
+                <div class="form-group"><label>Είδος Υπηρεσίας:</label><select id="serviceType"></select></div>
+                <div class="form-group"><label>Ημ. Εκτέλεσης:</label><input type="date" id="execDate" min="2020-01-01" max="2060-12-31"></div>
+                <div class="form-group"><label>Ημ. Λήψης:</label><input type="date" id="receiveDate" min="2020-01-01" max="2060-12-31"></div>
+            </div>
+            <div class="form-group"><label>Παρατηρήσεις:</label><textarea id="observations" rows="2" placeholder="Προαιρετικό..."></textarea></div>
+            <button class="btn btn-success" onclick="addApallagi()">Καταχώρηση</button>
+        </div>
+        <div class="form-section no-print">
+            <h3>⚙️ Είδη Υπηρεσίας</h3>
+            <div id="serviceTypesList" class="manage-list"></div>
+            <div class="row"><div class="form-group"><label>Νέο Είδος:</label><input type="text" id="newServiceType" placeholder="π.χ. Τηλεφωνητής"></div></div>
+            <button class="btn btn-info" onclick="addServiceType()">Προσθήκη</button>
+        </div>
+        <h3>Ιστορικό Απαλλαγών</h3>
+        <table id="apallagesTablePrint" class="responsive">
+            <thead><tr><th>Υπηρεσία</th><th>Εκτέλεση</th><th>Λήψη</th><th>Παρατηρήσεις</th><th class="no-print">Ενέργειες</th></tr></thead>
+            <tbody id="apallagesTable"></tbody>
+        </table>
+    </div>
+    <div id="adeies" class="tab-content">
+        <div class="stats-grid no-print" id="leaveStatsGrid"></div>
+        <div class="print-section no-print">
+            <h4>📤 Εξαγωγή & Εκτύπωση</h4>
+            <button class="btn btn-info" onclick="exportToExcel('adeies')">📊 Excel</button>
+            <button class="btn btn-warning" onclick="exportToWord('adeies')">📝 Word</button>
+            <button class="btn btn-success" onclick="window.print()">🖨️ Εκτύπωση</button>
+        </div>
+        <div id="currentLeaveInfo"></div>
+        <div class="form-section no-print">
+            <h3>Καταχώρηση Νέας Άδειας</h3>
+            <div class="row">
+                <div class="form-group"><label>Τύπος:</label><select id="leaveType" onchange="toggleLeaveFields()"></select></div>
+                <div class="form-group">
+                    <label>Ημ. Έναρξης:</label>
+                    <input type="date" id="leaveStart" min="2020-01-01" max="2060-12-31">
+                    <small id="leaveStartHint" style="color:#e67e22;font-size:11px;display:none;">Προαιρετική για τιμητικές.</small>
+                </div>
+                <div class="form-group"><label>Διάρκεια (ημέρες):</label><input type="number" id="leaveDays" min="1" max="365" inputmode="numeric"></div>
+            </div>
+            <div class="form-group hidden" id="specialReasonGroup"><label>Αιτιολογία:</label><input type="text" id="specialReason" placeholder="Π.χ. Αναρρωτική"></div>
+            <div class="form-group hidden" id="leaveTotalGroup">
+                <label>Συνολικό Δικαίωμα Ημερών:</label>
+                <input type="number" id="leaveTotalInput" min="0" max="365" placeholder="π.χ. 20" inputmode="numeric">
+            </div>
+            <button class="btn btn-success" onclick="addLeave()">Καταχώρηση</button>
+        </div>
+        <div class="form-section no-print">
+            <h3>⚙️ Τύποι Άδειας</h3>
+            <div id="leaveTypesList" class="manage-list"></div>
+            <div class="row"><div class="form-group"><label>Νέος Τύπος:</label><input type="text" id="newLeaveTypeLabel" placeholder="π.χ. Άδεια Εκπαίδευσης"></div></div>
+            <button class="btn btn-info" onclick="addLeaveType()">Προσθήκη</button>
+        </div>
+        <h3>Ιστορικό Αδειών</h3>
+        <table id="leavesTablePrint" class="responsive">
+            <thead><tr><th>Τύπος</th><th>Έναρξη</th><th>Διάρκεια</th><th>Λήξη</th><th>Κατάσταση</th><th class="no-print">Ενέργειες</th></tr></thead>
+            <tbody id="leavesTable"></tbody>
+        </table>
+    </div>
+    <div id="admin" class="tab-content">
+        <div class="print-section no-print">
+            <h4>📤 Εξαγωγή & Εκτύπωση</h4>
+            <button class="btn btn-info" onclick="exportAllToExcel()">📊 Πλήρης Excel</button>
+            <button class="btn btn-warning" onclick="exportAllToWord()">📝 Πλήρης Word</button>
+        </div>
+        <div class="form-section">
+            <h3>👥 Προβολή Δεδομένων Χρηστών</h3>
+            <div class="form-group"><label>Επιλέξτε Χρήστη:</label><select id="adminUserSelect" onchange="renderAdminUserData()"></select></div>
+            <div id="adminUserData"></div>
+        </div>
+        <div class="form-section">
+            <h3>➕ Προσθήκη Νέου Χρήστη</h3>
+            <div class="row">
+                <div class="form-group"><label>Ονοματεπώνυμο:</label><input type="text" id="newUserName"></div>
+                <div class="form-group"><label>Βαθμός:</label><input type="text" id="newUserRank"></div>
+                <div class="form-group"><label>PIN / Κωδικός:</label><input type="text" id="newUserPass" inputmode="numeric"></div>
+            </div>
+            <button class="btn" onclick="addUser()">Προσθήκη Χρήστη</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0 0;">
+            <h3 style="margin:0;">Λίστα Χρηστών & PIN</h3>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#495057;cursor:pointer;user-select:none;">
+                <input type="checkbox" id="showPinsToggle" onchange="renderUsers()" style="width:18px;height:18px;cursor:pointer;">
+                <span>👁️ Εμφάνιση PIN</span>
+            </label>
+        </div>
+        <table class="responsive" style="margin-top:12px;">
+            <thead>
+                <tr>
+                    <th>Ονοματεπώνυμο</th>
+                    <th>Βαθμός</th>
+                    <th>Ρόλος</th>
+                    <th>PIN</th>
+                    <th>Ενέργειες</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+        </table>
+    </div>
+</div>
+<div id="dateModal" class="modal hidden">
+    <div class="modal-content">
+        <h3>📅 Ορισμός Ημερομηνίας Άδειας</h3>
+        <p id="modalLeaveInfo"></p>
+        <div class="form-group"><label>Ημερομηνία Έναρξης:</label><input type="date" id="modalStartDate" min="2020-01-01" max="2060-12-31"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="closeDateModal()">Ακύρωση</button>
+            <button class="btn btn-success" onclick="saveLeaveDate()">Αποθήκευση</button>
+        </div>
+    </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
